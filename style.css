@@ -418,3 +418,78 @@ body.cart-open { overflow: hidden; }
     .cart-toggle { padding: 8px; font-size: 12px; }
     .cart-toggle > span:nth-child(2) { display: none; }
 }
+
+
+/* PEPTARIUM — оформление карточек */
+
+/* Описание немного крупнее */
+.product-description {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Цена по центру, бирюзовая */
+.product-price {
+    text-align: center;
+    font-size: 23px;
+    font-weight: 800;
+    color: #4dd6cc;
+    margin: 18px 0 14px;
+}
+
+/* Крупная округлая кнопка */
+.add-to-cart {
+    width: 100%;
+    min-height: 54px;
+    border-radius: 18px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+/* Цена строго по центру карточки */
+.product-info .product-price {
+    display: block;
+    width: 100%;
+    align-self: stretch;
+    text-align: center !important;
+    font-size: 23px;
+    font-weight: 800;
+    color: #4dd6cc;
+    margin: 18px 0 14px;
+}
+
+/* PEPTARIUM UI FINISH — START
+   Card layout overrides, isolated from the catalogue's data and bot. */
+.product-card .product-info > .product-description {
+    font-size: 15px;
+    line-height: 1.65;
+}
+.product-card .product-info > .product-price {
+    display: block;
+    width: 100%;
+    align-self: stretch;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--accent);
+    margin: 18px 0 13px;
+}
+.product-card .product-info > .add-to-cart {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    padding: 13px 16px;
+    border-radius: 17px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.product-card .product-info > .add-to-cart:disabled {
+    opacity: 0.9;
+}
+@media (max-width: 480px) {
+    .product-card .product-info > .product-price { font-size: 22px; }
+    .product-card .product-info > .add-to-cart { min-height: 52px; }
+}
+/* PEPTARIUM UI FINISH — END */
