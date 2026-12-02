@@ -188,6 +188,20 @@
             }
           ],
           "hidden": true
+        },
+        {
+          "id": "p8d02a4785e",
+          "name": "PEPTARIUM TEST — проверка оформления",
+          "category": "accessories",
+          "description": "Тестовый товар PEPTARIUM для проверки оформления заявок через Telegram. Не предназначен для продажи.",
+          "variants": [
+            {
+              "id": "vb3a85998",
+              "label": "25мг",
+              "packaging": "1 флакон",
+              "image": "images/products/tg-7c2911c011155f1a4113.jpg"
+            }
+          ]
         }
       ]
     }
