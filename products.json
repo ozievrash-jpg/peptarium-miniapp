@@ -202,7 +202,8 @@
               "image": "images/products/tg-7c2911c011155f1a4113.jpg",
               "price_rub": 1000
             }
-          ]
+          ],
+          "checkout_enabled": true
         }
       ]
     }
