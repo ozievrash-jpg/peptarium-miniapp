@@ -4,6 +4,8 @@
 
   const STORAGE_KEY = "peptarium_cart_v1";
   const MAX_QTY = 99;
+  const CHECKOUT_MAX_LINES = 11;
+  let checkoutBotUsername = "";
   const state = { items: [], products: new Map() };
   const button = document.getElementById("cart-toggle");
   const count = document.getElementById("cart-count");
@@ -43,6 +45,56 @@
   }
 
   function key(pid, vid) { return `${pid}\u0000${vid}`; }
+
+  // Compact 24-bit stable item identifiers; the bot resolves the same identifiers
+  // against its CURRENT catalogue, rechecking prices and checkout eligibility.
+  function itemHash(pid, vid) {
+    const input = `${pid}:${vid}`;
+    let h = 2166136261;
+    const bytes = new TextEncoder().encode(input);
+    for (const byte of bytes) h = Math.imul(h ^ byte, 16777619) >>> 0;
+    return h & 0xFFFFFF;
+  }
+
+  function encodeCheckout(items) {
+    if (!items.length || items.length > CHECKOUT_MAX_LINES) return null;
+    const hashes = new Set();
+    const bytes = [1];
+    for (const item of items) {
+      const h = itemHash(item.pid, item.vid);
+      if (hashes.has(h) || !Number.isInteger(item.qty) || item.qty < 1 || item.qty > MAX_QTY) return null;
+      hashes.add(h);
+      bytes.push(h & 255, (h >> 8) & 255, (h >> 16) & 255, item.qty);
+    }
+    const payload = "o_" + btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return payload.length <= 64 ? payload : null;
+  }
+
+  function mayCheckout() {
+    return state.items.length > 0 && state.items.every(item => {
+      const found = state.products.get(item.pid)?.get(item.vid);
+      return found && ["cosmetics", "accessories"].includes(found.product.category) &&
+        !["bpc157", "tb500", "hphcg", "tirzepatide", "retatrutide", "glow-pro-mix", "ultra-rehab-mix"].includes(found.product.id) &&
+        found.product.checkout_enabled === true && found.variant.checkout_enabled !== false && isPrice(found.variant.price_rub);
+    });
+  }
+
+  function openCheckout() {
+    const payload = encodeCheckout(state.items);
+    if (!payload) {
+      window.alert("В корзине слишком много разных позиций. Раздели их на несколько заявок.");
+      return;
+    }
+    if (!/^[a-zA-Z0-9_]{5,32}$/.test(checkoutBotUsername)) {
+      window.alert("Оформление заявок ещё не настроено. Обратись к администратору.");
+      return;
+    }
+    const url = `https://t.me/${checkoutBotUsername}?start=${payload}`;
+    // Telegram menu Mini Apps do not support WebApp.sendData; use bot deep link.
+    if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
+    else window.location.href = url;
+  }
 
   function setCatalog(data) {
     state.products.clear();
@@ -175,7 +227,16 @@
     totalLine.append(el("span", "", "Итого"), el("strong", "", rub(total)));
     foot.append(totalLine);
     foot.append(el("p", "cart-disclaimer",
-      "Корзина сохраняет выбранные позиции только в этом браузере. Оформление заказа и онлайн-оплата пока не подключены."));
+      "Корзина сохраняется только в браузере. Оплата онлайн пока не подключена."));
+    if (state.items.length) {
+      const checkout = el("button", "cart-checkout", "Перейти к оформлению заявки");
+      checkout.type = "button";
+      checkout.disabled = !mayCheckout();
+      checkout.addEventListener("click", openCheckout);
+      foot.append(checkout);
+      if (!mayCheckout()) foot.append(el("p", "cart-disclaimer",
+        "Для выбранных позиций оформление заказа сейчас недоступно. Уточни правовой статус товара у администратора."));
+    }
     if (state.items.length) {
       const clear = el("button", "cart-clear", "Очистить корзину");
       clear.type = "button";
@@ -186,6 +247,10 @@
 
   state.items = readStorage();
   render();
+  fetch("checkout-config.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : {})
+    .then(c => { checkoutBotUsername = c.bot_username || ""; })
+    .catch(() => { checkoutBotUsername = ""; });
   window.PeptariumCart = { setCatalog, add, rub, isPrice };
 
   fetch("products.json", { cache: "no-store" }).then(response => {

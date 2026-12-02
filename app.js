@@ -183,7 +183,18 @@
         cards.set(product.id, card);
         grid.append(card);
       });
-      renderCategories(manufacturer.categories);
+      // Support newly-added categories without hand-editing products.json.
+      const categories = [...(manufacturer.categories || [])];
+      const known = new Set(categories.map(c => c.id));
+      const labels = {single: "Отдельные соединения", mix: "Смеси",
+                      cosmetics: "Косметика", accessories: "Аксессуары"};
+      for (const product of state.products) {
+        if (product.category && !known.has(product.category)) {
+          categories.push({id: product.category, name: labels[product.category] || product.category});
+          known.add(product.category);
+        }
+      }
+      renderCategories(categories);
       const params = new URLSearchParams(window.location.search);
       searchInput.value = params.get("q") || "";
       state.search = searchInput.value.trim().toLocaleLowerCase("ru").replace(/\./g, ",");
