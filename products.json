@@ -199,7 +199,8 @@
               "id": "vb3a85998",
               "label": "25мг",
               "packaging": "1 флакон",
-              "image": "images/products/tg-7c2911c011155f1a4113.jpg"
+              "image": "images/products/tg-7c2911c011155f1a4113.jpg",
+              "price_rub": 1000
             }
           ]
         }
